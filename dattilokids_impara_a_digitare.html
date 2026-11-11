@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DattiloKids - Impara a Digitare</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (giocoso e molto leggibile) e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome per Icone -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            /* Sfondo colorato verde vivace e fresco */
+            background: linear-gradient(135deg, #10b981 0%, #059669 40%, #047857 100%);
+            min-height: 100vh;
+        }
+
+        /* Stile Tasti Tastiera Virtuale */
+        .key {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+        }
+        .key:active, .key.active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        /* Tasto bersaglio (da premere) */
+        .key-target {
+            background-color: #facc15 !important;
+            color: #0f172a !important;
+            border-color: #eab308 !important;
+            box-shadow: 0 0 18px rgba(250, 204, 21, 0.9), 0 5px 0 #ca8a04 !important;
+            animation: bounce-key 0.8s infinite alternate ease-in-out;
+        }
+        @keyframes bounce-key {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Stili caratteri testo */
+        .char-correct {
+            color: #15803d;
+            background-color: #dcfce7;
+            border-radius: 8px;
+            padding: 2px 6px;
+        }
+        .char-incorrect {
+            color: #b91c1c;
+            background-color: #fee2e2;
+            text-decoration: underline;
+            border-radius: 8px;
+            padding: 2px 6px;
+            animation: shake 0.25s ease-in-out;
+        }
+        .char-current {
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 8px;
+            padding: 2px 6px;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.8);
+            animation: pulse-bg 1.2s infinite;
+        }
+        @keyframes pulse-bg {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.05); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        /* Card personalizzate */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* Glass bar per comandi */
+        .top-bar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 4px solid #047857;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen text-slate-800">
+
+    <!-- BARRA SUPERIORE DI CONTROLLO E IMPOSTAZIONI -->
+    <header class="top-bar sticky top-0 z-30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Logo Giocoso -->
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-slate-900 w-12 h-12 rounded-2xl shadow-md flex items-center justify-center border-2 border-amber-300 transform -rotate-3">
+                    <i class="fa-solid fa-keyboard text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-wide text-emerald-800 leading-none drop-shadow-sm">DattiloKids</h1>
+                    <p class="text-xs font-semibold text-emerald-600">Trova la lettera e premi o clicca!</p>
+                </div>
+            </div>
+
+            <!-- PANNELLO CONTROLLI FACILE -->
+            <div class="flex flex-wrap items-center gap-2 md:gap-3 bg-emerald-50/90 p-2 rounded-2xl border-2 border-emerald-200 shadow-inner">
+                
+                <!-- Selezione Livello -->
+                <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 shadow-sm">
+                    <i class="fa-solid fa-layer-group text-emerald-500 text-base"></i>
+                    <label for="levelSelect" class="text-xs font-bold text-slate-500 hidden sm:inline">Livello:</label>
+                    <select id="levelSelect" class="bg-transparent text-sm font-bold text-emerald-900 focus:outline-none cursor-pointer">
+                        <option value="singola" selected>1. Lettera Singola</option>
+                        <option value="bisillabe">2. Bisillabe (es. MA, PA)</option>
+                        <option value="trisillabe">3. Trisillabe (es. STRA, TRA)</option>
+                        <option value="parole">4. Parole Facili</option>
+                        <option value="frasi">5. Frasi Veloci</option>
+                    </select>
+                </div>
+
+                <!-- Registro Caratteri (Maiuscolo / Minuscolo) -->
+                <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 shadow-sm">
+                    <i class="fa-solid fa-font text-indigo-500 text-base"></i>
+                    <label for="caseSelect" class="text-xs font-bold text-slate-500 hidden sm:inline">Caratteri:</label>
+                    <select id="caseSelect" class="bg-transparent text-sm font-bold text-indigo-900 focus:outline-none cursor-pointer">
+                        <option value="minuscolo">abc (minuscolo)</option>
+                        <option value="maiuscolo" selected>ABC (MAIUSCOLO)</option>
+                        <option value="misto">Abc (Misto)</option>
+                    </select>
+                </div>
+
+                <!-- Timer Personalizzabile -->
+                <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-emerald-200 shadow-sm">
+                    <i class="fa-solid fa-clock text-amber-500 text-base"></i>
+                    <label for="timerInput" class="text-xs font-bold text-slate-500 hidden sm:inline">Tempo:</label>
+                    <input type="number" id="timerInput" min="10" max="600" value="60" step="10" class="w-14 bg-emerald-50 font-extrabold text-center text-slate-800 rounded-lg border border-emerald-300 py-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <span class="text-xs font-bold text-slate-400">sec</span>
+                </div>
+
+            </div>
+
+            <!-- AZIONI (Ho Finito & Scarica Report) -->
+            <div class="flex items-center gap-2">
+                <button id="btnFinish" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl transition-all transform active:scale-95 shadow-md flex items-center gap-2 border-b-4 border-rose-700 cursor-pointer">
+                    <i class="fa-solid fa-flag-checkered text-lg"></i>
+                    <span>Ho Finito!</span>
+                </button>
+
+                <button id="btnDownload" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-sm px-4 py-2.5 rounded-xl transition-all transform active:scale-95 shadow-md flex items-center gap-2 border-b-4 border-amber-600 cursor-pointer">
+                    <i class="fa-solid fa-download text-lg"></i>
+                    <span class="hidden md:inline">Scarica Report</span>
+                </button>
+
+                <button id="btnSoundToggle" class="bg-white hover:bg-slate-100 text-emerald-700 p-2.5 rounded-xl transition shadow-md border-2 border-emerald-200 cursor-pointer" title="Attiva/Disattiva Audio">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- CONTENUTO PRINCIPALE -->
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-1 flex flex-col gap-5 justify-center">
+
+        <!-- DASHBOARD STATISTICHE GIOCOSA -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            
+            <!-- Timer -->
+            <div class="glass-card p-3 md:p-4 rounded-3xl shadow-lg flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl shadow-inner border-2 border-amber-300">
+                    <i class="fa-solid fa-stopwatch"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wide block">Tempo</span>
+                    <span id="statTimer" class="text-2xl md:text-3xl font-black text-slate-800">60s</span>
+                </div>
+            </div>
+
+            <!-- Velocità CPM -->
+            <div class="glass-card p-3 md:p-4 rounded-3xl shadow-lg flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-sky-400 text-white flex items-center justify-center text-2xl shadow-inner border-2 border-sky-300">
+                    <i class="fa-solid fa-bolt-lightning"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wide block">Velocità</span>
+                    <span id="statWpm" class="text-2xl md:text-3xl font-black text-slate-800">0 <span class="text-xs text-slate-400 font-normal">CPM</span></span>
+                </div>
+            </div>
+
+            <!-- Accuratezza % -->
+            <div class="glass-card p-3 md:p-4 rounded-3xl shadow-lg flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-inner border-2 border-emerald-400">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wide block">Accuratezza</span>
+                    <span id="statAccuracy" class="text-2xl md:text-3xl font-black text-slate-800">100%</span>
+                </div>
+            </div>
+
+            <!-- Punteggio -->
+            <div class="glass-card p-3 md:p-4 rounded-3xl shadow-lg flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-purple-500 text-white flex items-center justify-center text-2xl shadow-inner border-2 border-purple-400">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wide block">Punti</span>
+                    <span id="statScore" class="text-2xl md:text-3xl font-black text-slate-800">0</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AREA ESERCIZIO DIGITAZIONE (SEMPLIFICATA E SEMPRE VISIBILE) -->
+        <div class="glass-card rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden flex flex-col items-center border-4 border-white">
+            
+            <!-- Banner di Inizio / Istruzioni -->
+            <div id="startBanner" class="absolute inset-0 bg-white/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center text-4xl mb-3 shadow-md border-2 border-emerald-300 animate-bounce">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-black text-emerald-800 mb-2">Pronto a giocare?</h2>
+                <p class="text-slate-600 font-medium max-w-md mb-6">Premi il pulsante qui sotto, oppure tocca un tasto sulla tastiera o sulla tastiera virtuale a schermo per iniziare!</p>
+                <button id="btnStart" class="bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xl px-10 py-4 rounded-2xl shadow-xl hover:shadow-emerald-400/50 transition transform active:scale-95 border-b-4 border-emerald-700 flex items-center gap-3 cursor-pointer">
+                    <span>INIZIA ORA</span> <i class="fa-solid fa-circle-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- ETICHETTA DI GUIDA FACILE -->
+            <div class="text-emerald-800 font-black text-sm uppercase tracking-wider mb-2 bg-emerald-100 px-4 py-1 rounded-full border border-emerald-300">
+                <i class="fa-solid fa-arrow-down mr-1"></i> Trovami sulla tastiera! <i class="fa-solid fa-arrow-down ml-1"></i>
+            </div>
+
+            <!-- SCHERMO LETTERA DA TROVARE (GIGANTE & MOLTO VISIBILE) -->
+            <div id="textDisplay" class="w-full text-center text-6xl md:text-8xl font-black tracking-widest my-2 p-6 min-h-[160px] flex items-center justify-center flex-wrap bg-gradient-to-b from-emerald-50 to-emerald-100/60 rounded-3xl border-4 border-emerald-300 select-none shadow-inner text-emerald-900">
+                <span id="targetDisplayChar" class="bg-blue-600 text-white px-8 py-3 rounded-3xl shadow-xl animate-pulse font-mono border-4 border-blue-400">A</span>
+            </div>
+
+            <!-- Suggerimento Visivo -->
+            <div class="flex items-center gap-2 text-emerald-900 font-extrabold text-sm md:text-base bg-amber-100 px-5 py-2 rounded-full border-2 border-amber-300 shadow-sm mt-3">
+                <i class="fa-solid fa-lightbulb text-amber-500 animate-bounce text-lg"></i>
+                <span>Puoi **premere sulla tastiera fisica** oppure **CLICCARE direttamente il tasto giallo a schermo**!</span>
+            </div>
+        </div>
+
+        <!-- TASTIERA VIRTUALE INTERATTIVA (CLICCABILE DAL MOUSE) -->
+        <div class="bg-slate-900/95 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-2xl border-4 border-slate-700/80 select-none">
+            <div class="flex flex-col gap-2 max-w-3xl mx-auto" id="virtualKeyboard">
+                
+                <!-- Fila 1: Numeri -->
+                <div class="flex justify-center gap-1 md:gap-1.5">
+                    <button data-key="1" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">1</button>
+                    <button data-key="2" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">2</button>
+                    <button data-key="3" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">3</button>
+                    <button data-key="4" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">4</button>
+                    <button data-key="5" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">5</button>
+                    <button data-key="6" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">6</button>
+                    <button data-key="7" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">7</button>
+                    <button data-key="8" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">8</button>
+                    <button data-key="9" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">9</button>
+                    <button data-key="0" class="key bg-slate-700 text-slate-200 rounded-xl p-2 md:p-3 text-xs md:text-sm font-bold w-8 md:w-12 text-center border border-slate-600 cursor-pointer">0</button>
+                    <button data-key="Backspace" class="key bg-slate-600 text-slate-300 rounded-xl p-2 md:p-3 text-xs font-semibold flex-1 text-center border border-slate-500 cursor-pointer"><i class="fa-solid fa-backspace"></i></button>
+                </div>
+
+                <!-- Fila 2: QWERTY -->
+                <div class="flex justify-center gap-1 md:gap-1.5">
+                    <button class="key bg-slate-600 text-slate-400 rounded-xl p-2 text-xs w-10 md:w-14 text-center border border-slate-500 cursor-default">Tab</button>
+                    <button data-key="q" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">q</button>
+                    <button data-key="w" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">w</button>
+                    <button data-key="e" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">e</button>
+                    <button data-key="r" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">r</button>
+                    <button data-key="t" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">t</button>
+                    <button data-key="y" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">y</button>
+                    <button data-key="u" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">u</button>
+                    <button data-key="i" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">i</button>
+                    <button data-key="o" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">o</button>
+                    <button data-key="p" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">p</button>
+                    <button data-key="è" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">è</button>
+                    <button data-key="+" class="key bg-slate-800 text-emerald-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">+</button>
+                </div>
+
+                <!-- Fila 3: ASDFGH -->
+                <div class="flex justify-center gap-1 md:gap-1.5">
+                    <button data-key="CapsLock" class="key bg-slate-600 text-slate-300 rounded-xl p-2 text-xs w-12 md:w-16 text-center border border-slate-500 cursor-default">Maiusc</button>
+                    <button data-key="a" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">a</button>
+                    <button data-key="s" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">s</button>
+                    <button data-key="d" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">d</button>
+                    <button data-key="f" class="key bg-slate-800 text-amber-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border-2 border-amber-400 uppercase shadow-md cursor-pointer">f</button>
+                    <button data-key="g" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">g</button>
+                    <button data-key="h" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">h</button>
+                    <button data-key="j" class="key bg-slate-800 text-amber-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border-2 border-amber-400 uppercase shadow-md cursor-pointer">j</button>
+                    <button data-key="k" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">k</button>
+                    <button data-key="l" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">l</button>
+                    <button data-key="ò" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">ò</button>
+                    <button data-key="à" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">à</button>
+                    <button data-key="ù" class="key bg-slate-800 text-sky-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">ù</button>
+                </div>
+
+                <!-- Fila 4: ZXCVBNM -->
+                <div class="flex justify-center gap-1 md:gap-1.5">
+                    <button data-key="Shift" class="key bg-slate-600 text-slate-300 rounded-xl p-2 text-xs w-14 md:w-20 text-center border border-slate-500 cursor-default">Shift ⇧</button>
+                    <button data-key="z" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">z</button>
+                    <button data-key="x" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">x</button>
+                    <button data-key="c" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">c</button>
+                    <button data-key="v" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">v</button>
+                    <button data-key="b" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">b</button>
+                    <button data-key="n" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">n</button>
+                    <button data-key="m" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 uppercase cursor-pointer">m</button>
+                    <button data-key="," class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">,</button>
+                    <button data-key="." class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">.</button>
+                    <button data-key="-" class="key bg-slate-800 text-indigo-300 rounded-xl p-2 md:p-3 text-sm md:text-lg font-black w-8 md:w-12 text-center border border-slate-600 cursor-pointer">-</button>
+                    <button data-key="Shift" class="key bg-slate-600 text-slate-300 rounded-xl p-2 text-xs w-14 md:w-20 text-center border border-slate-500 cursor-default">Shift ⇧</button>
+                </div>
+
+                <!-- Fila 5: Spazio -->
+                <div class="flex justify-center gap-1.5 mt-1">
+                    <button data-key=" " class="key bg-emerald-600 text-white rounded-2xl p-3 text-sm font-black w-64 md:w-80 text-center border-2 border-emerald-400 tracking-widest uppercase shadow-lg cursor-pointer">SPAZIO</button>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALE RISULTATO FINALE -->
+    <div id="modalResult" class="fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl border-4 border-emerald-400 text-center relative transform transition-all scale-95 opacity-0" id="modalCard">
+            
+            <!-- Icona Vittoria / Trofeo -->
+            <div class="w-24 h-24 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center text-5xl mx-auto mb-3 shadow-inner border-4 border-amber-300 animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-extrabold text-emerald-800 mb-1">Super Esercizio!</h2>
+            <p id="modalFeedbackText" class="text-slate-600 font-medium text-sm mb-5">Ottimo lavoro! Continua ad allenarti per diventare ancora più veloce.</p>
+
+            <!-- Valutazione a Stelle -->
+            <div id="starContainer" class="flex justify-center gap-2 text-3xl text-amber-400 mb-6">
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-star"></i>
+            </div>
+
+            <!-- Griglia Risultati -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase block">Velocità</span>
+                    <span id="resWpm" class="text-2xl font-black text-sky-600">0 CPM</span>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase block">Accuratezza</span>
+                    <span id="resAccuracy" class="text-2xl font-black text-emerald-600">0%</span>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase block">Tasti Esatti</span>
+                    <span id="resCorrect" class="text-xl font-bold text-slate-700">0</span>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 shadow-sm">
+                    <span class="text-xs font-bold text-slate-400 uppercase block">Errori</span>
+                    <span id="resErrors" class="text-xl font-bold text-rose-500">0</span>
+                </div>
+            </div>
+
+            <!-- Bottoni d'Azione -->
+            <div class="flex flex-col gap-2.5">
+                <button id="modalBtnRestart" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg transition transform active:scale-95 border-b-4 border-emerald-700 flex items-center justify-center gap-2 text-lg">
+                    <i class="fa-solid fa-rotate-right"></i> GIOCA DI NUOVO
+                </button>
+                <button id="modalBtnDownload" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold py-3 px-4 rounded-2xl shadow-md transition transform active:scale-95 border-b-4 border-amber-600 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-file-arrow-down"></i> Scarica Report (.txt)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGICA JAVASCRIPT -->
+    <script>
+        // --- DATASET DI ESERCIZI ---
+        const DATASET = {
+            singola: ['a','s','d','f','g','h','j','k','l','q','w','e','r','t','y','u','i','o','p','z','x','c','v','b','n','m'],
+            bisillabe: ['ba','be','bi','bo','bu','ca','ce','ci','co','cu','da','de','di','do','du','fa','fe','fi','fo','fu','ga','ge','gi','go','gu','ma','me','mi','mo','mu','pa','pe','pi','po','pu','ra','re','ri','ro','ru','sa','se','si','so','su','ta','te','ti','to','tu'],
+            trisillabe: ['tra','str','sol','bar','pra','sta','per','con','dis','tri','gru','fra','pre','bro','cro','sbr','sgra','fres','splend','stram'],
+            parole: ['casa','gatto','sole','mare','libro','tavolo','sedia','amico','scuola','fiore','mela','pane','luna','stella','acqua','terra','drago','pizza','gioco','tempo'],
+            frasi: [
+                "il gatto corre nel giardino fiorito",
+                "la stella brilla nel cielo di notte",
+                "leggere libri apre la mente ai sogni",
+                "imparare a digitare veloce e divertente",
+                "il sole scalda la sabbia della spiaggia",
+                "mangiamo una buona pizza con gli amici",
+                "la tastiera e uno strumento meraviglioso"
+            ]
+        };
+
+        // --- STATO DELLA SESSIONE ---
+        let currentText = "";
+        let currentIndex = 0;
+        let totalTyped = 0;
+        let correctTyped = 0;
+        let errorCount = 0;
+        let score = 0;
+        
+        let timerSeconds = 60;
+        let initialTimer = 60;
+        let timerInterval = null;
+        let isRunning = false;
+        let audioEnabled = true;
+
+        // Web Audio API per sintesi suoni
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08); // A5
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(120, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.12);
+                } else if (type === 'finish') {
+                    // Jingle vittoria
+                    const notes = [440, 554.37, 659.25, 880];
+                    notes.forEach((freq, i) => {
+                        const noteOsc = audioCtx.createOscillator();
+                        const noteGain = audioCtx.createGain();
+                        noteOsc.connect(noteGain);
+                        noteGain.connect(audioCtx.destination);
+
+                        noteOsc.type = 'triangle';
+                        noteOsc.frequency.setValueAtTime(freq, audioCtx.currentTime + (i * 0.09));
+                        noteGain.gain.setValueAtTime(0.2, audioCtx.currentTime + (i * 0.09));
+                        noteGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (i * 0.09) + 0.2);
+                        
+                        noteOsc.start(audioCtx.currentTime + (i * 0.09));
+                        noteOsc.stop(audioCtx.currentTime + (i * 0.09) + 0.2);
+                    });
+                }
+            } catch(e) {}
+        }
+
+        // --- RIFERIMENTI DOM ---
+        const levelSelect = document.getElementById('levelSelect');
+        const caseSelect = document.getElementById('caseSelect');
+        const timerInput = document.getElementById('timerInput');
+        const textDisplay = document.getElementById('textDisplay');
+        const startBanner = document.getElementById('startBanner');
+        
+        const btnStart = document.getElementById('btnStart');
+        const btnFinish = document.getElementById('btnFinish');
+        const btnDownload = document.getElementById('btnDownload');
+        const btnSoundToggle = document.getElementById('btnSoundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+        
+        const statTimer = document.getElementById('statTimer');
+        const statWpm = document.getElementById('statWpm');
+        const statAccuracy = document.getElementById('statAccuracy');
+        const statScore = document.getElementById('statScore');
+
+        const modalResult = document.getElementById('modalResult');
+        const modalCard = document.getElementById('modalCard');
+        const resWpm = document.getElementById('resWpm');
+        const resAccuracy = document.getElementById('resAccuracy');
+        const resCorrect = document.getElementById('resCorrect');
+        const resErrors = document.getElementById('resErrors');
+        const starContainer = document.getElementById('starContainer');
+        const modalFeedbackText = document.getElementById('modalFeedbackText');
+        const modalBtnDownload = document.getElementById('modalBtnDownload');
+        const modalBtnRestart = document.getElementById('modalBtnRestart');
+
+        // --- GENERAZIONE TESTO DA DIGITARE ---
+        function generateSequence() {
+            const level = levelSelect.value;
+            const casing = caseSelect.value;
+            let items = DATASET[level] || DATASET.bisillabe;
+            
+            let result = [];
+            let count = (level === 'frasi') ? 3 : (level === 'singola' ? 22 : 10);
+
+            for (let i = 0; i < count; i++) {
+                let randomItem = items[Math.floor(Math.random() * items.length)];
+                result.push(randomItem);
+            }
+
+            let fullText = (level === 'frasi') ? result.join('. ') : result.join(' ');
+
+            // Applicazione registro caratteri (Maiuscolo / Minuscolo / Misto)
+            if (casing === 'maiuscolo') {
+                fullText = fullText.toUpperCase();
+            } else if (casing === 'minuscolo') {
+                fullText = fullText.toLowerCase();
+            } else if (casing === 'misto') {
+                fullText = fullText.split('').map(char => Math.random() > 0.5 ? char.toUpperCase() : char.toLowerCase()).join('');
+            }
+
+            return fullText;
+        }
+
+        // --- MOSTRA TESTO SULLO SCHERMO ---
+        function renderText() {
+            textDisplay.innerHTML = '';
+            for (let i = 0; i < currentText.length; i++) {
+                const span = document.createElement('span');
+                const char = currentText[i] === ' ' ? '␣' : currentText[i];
+                span.innerText = char;
+                span.className = 'transition-all duration-100 font-extrabold mx-1 inline-block';
+                
+                if (i < currentIndex) {
+                    span.classList.add('char-correct');
+                } else if (i === currentIndex) {
+                    span.classList.add('char-current', 'text-5xl', 'md:text-7xl', 'px-6', 'py-2');
+                } else {
+                    span.classList.add('opacity-40', 'text-3xl', 'md:text-5xl');
+                }
+                
+                textDisplay.appendChild(span);
+            }
+            highlightKeyOnVirtualKeyboard(currentText[currentIndex]);
+        }
+
+        // --- EVIDENZIA TASTO BERSAGLIO SU TASTIERA ---
+        function highlightKeyOnVirtualKeyboard(char) {
+            document.querySelectorAll('.key-target').forEach(k => k.classList.remove('key-target'));
+            if (!char) return;
+
+            let searchKey = char.toLowerCase();
+            if (searchKey === ' ') searchKey = ' ';
+
+            const targetKeyElement = document.querySelector(`.key[data-key="${CSS.escape(searchKey)}"]`);
+            if (targetKeyElement) {
+                targetKeyElement.classList.add('key-target');
+            }
+        }
+
+        // --- GESTIONE INPUT (SIA TASTIERA FISICA CHE CLICK TASTIERA VIRTUALE) ---
+        function handleInputChar(inputKey) {
+            if (!isRunning && modalResult.classList.contains('hidden')) {
+                startSession();
+                return;
+            }
+
+            if (!isRunning) return;
+
+            // Visualizzazione pressione sulla tastiera virtuale
+            const virtualKey = document.querySelector(`.key[data-key="${CSS.escape(inputKey.toLowerCase())}"]`);
+            if (virtualKey) {
+                virtualKey.classList.add('active');
+                setTimeout(() => virtualKey.classList.remove('active'), 150);
+            }
+
+            const targetChar = currentText[currentIndex];
+
+            // Confronto tollerante per maiuscole/minuscole
+            const isMatch = (inputKey === targetChar) || 
+                            (caseSelect.value === 'minuscolo' && inputKey.toLowerCase() === targetChar.toLowerCase()) ||
+                            (caseSelect.value === 'maiuscolo' && inputKey.toUpperCase() === targetChar.toUpperCase());
+
+            if (isMatch) {
+                // Digitazione o Click Corretto
+                playSound('correct');
+                correctTyped++;
+                totalTyped++;
+                currentIndex++;
+
+                if (currentIndex >= currentText.length) {
+                    currentText = generateSequence();
+                    currentIndex = 0;
+                }
+                renderText();
+            } else if (inputKey.length === 1 || inputKey === ' ' || inputKey === 'Backspace') {
+                // Errore
+                playSound('error');
+                errorCount++;
+                totalTyped++;
+                
+                const currentSpan = textDisplay.children[currentIndex];
+                if (currentSpan) {
+                    currentSpan.classList.add('char-incorrect');
+                    setTimeout(() => currentSpan.classList.remove('char-incorrect'), 250);
+                }
+            }
+
+            updateStats();
+        }
+
+        // --- DIGITAZIONE DA TASTIERA FISICA ---
+        window.addEventListener('keydown', (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey || e.key === 'Tab' || e.key === 'CapsLock') return;
+            handleInputChar(e.key);
+        });
+
+        // --- DIGITAZIONE TRAMITE CLICK SU TASTIERA VIRTUALE ---
+        document.getElementById('virtualKeyboard').addEventListener('click', (e) => {
+            const btn = e.target.closest('.key');
+            if (btn && btn.dataset.key) {
+                handleInputChar(btn.dataset.key);
+            }
+        });
+
+        // --- LOGICA GIOCO E TIMER ---
+        function startSession() {
+            if (isRunning) return;
+
+            initialTimer = parseInt(timerInput.value) || 60;
+            timerSeconds = initialTimer;
+            
+            currentIndex = 0;
+            totalTyped = 0;
+            correctTyped = 0;
+            errorCount = 0;
+            score = 0;
+            
+            currentText = generateSequence();
+            renderText();
+            updateStats();
+
+            startBanner.classList.add('hidden');
+            btnFinish.classList.remove('hidden');
+            timerInput.disabled = true;
+            levelSelect.disabled = true;
+            caseSelect.disabled = true;
+
+            isRunning = true;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                statTimer.innerText = `${timerSeconds}s`;
+                updateStats();
+
+                if (timerSeconds <= 0) {
+                    endSession();
+                }
+            }, 1000);
+        }
+
+        function updateStats() {
+            const timeElapsedSec = initialTimer - timerSeconds;
+            const timeElapsedMin = Math.max(timeElapsedSec / 60, 0.01);
+            
+            const cpm = timeElapsedSec > 0 ? Math.round((correctTyped / timeElapsedMin)) : 0;
+            const accuracy = totalTyped > 0 ? Math.round((correctTyped / totalTyped) * 100) : 100;
+            score = Math.max(0, (correctTyped * 10) - (errorCount * 5));
+
+            statWpm.innerHTML = `${cpm} <span class="text-xs text-slate-400 font-normal">CPM</span>`;
+            statAccuracy.innerText = `${accuracy}%`;
+            statScore.innerText = score;
+        }
+
+        function endSession() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            playSound('finish');
+
+            btnFinish.classList.add('hidden');
+            timerInput.disabled = false;
+            levelSelect.disabled = false;
+            caseSelect.disabled = false;
+
+            const timeElapsedSec = Math.max(1, initialTimer - timerSeconds);
+            const timeElapsedMin = timeElapsedSec / 60;
+            const cpm = Math.round((correctTyped / timeElapsedMin));
+            const accuracy = totalTyped > 0 ? Math.round((correctTyped / totalTyped) * 100) : 100;
+
+            resWpm.innerText = `${cpm} CPM`;
+            resAccuracy.innerText = `${accuracy}%`;
+            resCorrect.innerText = correctTyped;
+            resErrors.innerText = errorCount;
+
+            // Valutazione Stelle
+            let stars = 1;
+            let feedback = "Continua ad allenarti!";
+            if (accuracy >= 95 && cpm >= 80) {
+                stars = 5;
+                feedback = "Eccezionale! Sei un vero campione della tastiera! 🏆";
+            } else if (accuracy >= 90 && cpm >= 50) {
+                stars = 4;
+                feedback = "Bravissimo! Velocità e precisione super! 🌟";
+            } else if (accuracy >= 80) {
+                stars = 3;
+                feedback = "Buon lavoro! Stai migliorando a ogni partita! 👍";
+            } else {
+                stars = 2;
+                feedback = "Bella prova! Concentrati per fare meno errori! 💪";
+            }
+
+            starContainer.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const star = document.createElement('i');
+                star.className = i < stars ? 'fa-solid fa-star' : 'fa-regular fa-star text-slate-300';
+                starContainer.appendChild(star);
+            }
+            modalFeedbackText.innerText = feedback;
+
+            // Mostra modale con animazione
+            modalResult.classList.remove('hidden');
+            setTimeout(() => {
+                modalCard.classList.remove('scale-95', 'opacity-0');
+                modalCard.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        // --- DOWNLOAD REPORT REPORT FINALE ---
+        function downloadReport() {
+            const now = new Date().toLocaleString('it-IT');
+            const timeElapsed = initialTimer - timerSeconds;
+            const accuracy = totalTyped > 0 ? Math.round((correctTyped / totalTyped) * 100) : 100;
+            const cpm = timeElapsed > 0 ? Math.round((correctTyped / (timeElapsed / 60))) : 0;
+
+            const reportContent = 
+`==============================================
+         DATTILOKIDS - REPORT DI VOTO
+==============================================
+Data e Ora: ${now}
+Livello Esercizio: ${levelSelect.options[levelSelect.selectedIndex].text}
+Modalità Caratteri: ${caseSelect.options[caseSelect.selectedIndex].text}
+Tempo impostato: ${initialTimer} secondi
+Tempo impiegato: ${timeElapsed} secondi
+
+STATISTICHE:
+----------------------------------------------
+- Caratteri totali digitati: ${totalTyped}
+- Caratteri corretti: ${correctTyped}
+- Errori commessi: ${errorCount}
+- Accuratezza finale: ${accuracy}%
+- Velocità (CPM): ${cpm} caratteri/minuto
+- Punteggio finale: ${score} punti
+
+Valutazione: ${modalFeedbackText.innerText || "Esercizio completato con successo!"}
+==============================================`;
+
+            const blob = new Blob([reportContent], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Report_DattiloKids_${Date.now()}.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // --- EVENT LISTENERS DEI BOTTONI ---
+        btnStart.addEventListener('click', startSession);
+        btnFinish.addEventListener('click', endSession);
+        btnDownload.addEventListener('click', downloadReport);
+        modalBtnDownload.addEventListener('click', downloadReport);
+
+        modalBtnRestart.addEventListener('click', () => {
+            modalCard.classList.remove('scale-100', 'opacity-100');
+            modalCard.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modalResult.classList.add('hidden');
+                startBanner.classList.remove('hidden');
+            }, 200);
+        });
+
+        btnSoundToggle.addEventListener('click', () => {
+            audioEnabled = !audioEnabled;
+            soundIcon.className = audioEnabled ? 'fa-solid fa-volume-high text-lg' : 'fa-solid fa-volume-xmark text-lg text-rose-500';
+        });
+
+        // Inizializzazione iniziale dello schermo
+        currentText = generateSequence();
+        renderText();
+    </script>
+</body>
+</html>

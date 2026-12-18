@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Esercizi a schede — Il Mondo Feudale</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel (titoli storici) e Source Sans 3 (interfaccia leggibile) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-header: #1c2a33;
+      --bg-header-dark: #141f26;
+      --bg-parchment: #f4efe4;
+      --bg-card: #fbf8f1;
+      --border-soft: #d8cdb8;
+      --border-strong: #b8933d;
+      --gold: #b8933d;
+      --gold-hover: #9f7d2f;
+      --forest: #1e2f2b;
+      --forest-hover: #283e39;
+      --ink: #222629;
+      --ink-muted: #5a6065;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-parchment);
+      background-image:
+        radial-gradient(rgba(184, 147, 61, 0.06) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(216, 205, 184, 0.25) 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-title {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.03em;
+    }
+
+    .font-serif-body {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Header araldico */
+    .app-header {
+      background: linear-gradient(180deg, var(--bg-header) 0%, var(--bg-header-dark) 100%);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Barra schede */
+    .tabs-bar {
+      background-color: #ece4d3;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.85rem 1.15rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #4b463c;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover:not(:disabled) {
+      color: var(--bg-header);
+      background-color: rgba(184, 147, 61, 0.1);
+    }
+
+    .tab-btn.active {
+      color: var(--bg-header);
+      border-bottom-color: var(--gold);
+      background-color: var(--bg-card);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Schede contenuto */
+    .parchment-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(28, 42, 51, 0.06);
+    }
+
+    /* Pulsanti personalizzati */
+    .btn-primary {
+      background-color: var(--forest);
+      color: #fdfbf7;
+      border: 1px solid #162320;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--forest-hover);
+      box-shadow: 0 3px 10px rgba(30, 47, 43, 0.25);
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: #161b1e;
+      border: 1px solid #96752b;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      background-color: var(--gold-hover);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: var(--bg-header);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--gold);
+      background-color: rgba(184, 147, 61, 0.08);
+    }
+
+    .btn-outline:disabled,
+    .btn-primary:disabled,
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Input form */
+    .field-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background-color: #fffdf9;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: 0.98rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(184, 147, 61, 0.18);
+    }
+
+    /* Iframe container */
+    .iframe-shell {
+      border: 2px solid var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Toast discreto */
+    #toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      max-width: 360px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    #toast-box.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      background-color: rgba(20, 31, 38, 0.68);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Regole di stampa per il Report */
+    @media print {
+      body {
+        background: #fff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .parchment-card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- INTESTAZIONE SUPERIORE -->
+  <header class="app-header text-[#f4efe4] no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Icona scudo araldico SVG -->
+        <div class="shrink-0 w-10 h-10 rounded-lg bg-[#243642] border border-[#b8933d] flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#d4b05e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 7v10"/>
+            <path d="M8 11h8"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-title text-lg sm:text-xl font-bold tracking-wide truncate">Esercizi a schede — Il Mondo Feudale</h1>
+          <p class="text-xs sm:text-sm text-[#c8bfad] truncate">Percorso didattico di verifica storica</p>
+        </div>
+      </div>
+
+      <button id="btn-open-teacher" type="button" class="btn-gold px-3.5 sm:px-4 py-2 text-sm flex items-center gap-2 shrink-0 cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Area docente</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BARRA DI NAVIGAZIONE A SCHEDE -->
+  <nav class="tabs-bar no-print" aria-label="Navigazione percorso">
+    <div class="max-w-6xl mx-auto px-2 sm:px-6 flex items-center justify-between gap-2 overflow-x-auto">
+      <div class="flex items-center" role="tablist">
+        <button id="tab-dati" class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('dati')">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>1. Dati</span>
+        </button>
+
+        <button id="tab-g1" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('g1')">
+          <span id="icon-g1" class="inline-flex"></span>
+          <span>2. Gioco 1</span>
+        </button>
+
+        <button id="tab-g2" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('g2')">
+          <span id="icon-g2" class="inline-flex"></span>
+          <span>3. Gioco 2</span>
+        </button>
+
+        <button id="tab-g3" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('g3')">
+          <span id="icon-g3" class="inline-flex"></span>
+          <span>4. Gioco 3</span>
+        </button>
+
+        <button id="tab-report" class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('report')">
+          <span id="icon-report" class="inline-flex"></span>
+          <span>5. Report</span>
+        </button>
+      </div>
+
+      <!-- Indicatore sintetico avanzamento -->
+      <div class="hidden md:flex items-center gap-2 text-xs font-semibold text-[#4b463c] shrink-0 pl-2">
+        <span>Stato del lavoro:</span>
+        <span id="nav-progress-badge" class="px-2.5 py-1 rounded-full bg-[#fbf8f1] border border-[#d8cdb8] text-[#1c2a33]">0 / 3</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- SCHEDA 1: DATI -->
+    <section id="panel-dati" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Modulo dati alunno -->
+        <div class="lg:col-span-2 parchment-card p-6 sm:p-8">
+          <div class="border-b border-[#d8cdb8] pb-4 mb-6">
+            <h2 class="font-title text-2xl font-bold text-[#1c2a33]">I tuoi dati</h2>
+            <p class="font-serif-body text-sm text-[#5a6065] mt-1">
+              Compila le informazioni richieste per registrare lo svolgimento del percorso storico e sbloccare gli esercizi.
+            </p>
+          </div>
+
+          <form id="student-form" class="space-y-4 max-w-xl" novalidate>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-nome" class="block text-sm font-semibold text-[#1c2a33] mb-1.5">Nome <span class="text-red-700">*</span></label>
+                <input id="input-nome" type="text" class="field-input" placeholder="Es. Marco" required />
+              </div>
+              <div>
+                <label for="input-cognome" class="block text-sm font-semibold text-[#1c2a33] mb-1.5">Cognome <span class="text-red-700">*</span></label>
+                <input id="input-cognome" type="text" class="field-input" placeholder="Es. Rossi" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="input-classe" class="block text-sm font-semibold text-[#1c2a33] mb-1.5">Classe <span class="text-red-700">*</span></label>
+                <input id="input-classe" type="text" class="field-input" placeholder="Es. 1A" required />
+              </div>
+              <div>
+                <label for="input-data" class="block text-sm font-semibold text-[#1c2a33] mb-1.5">Data</label>
+                <input id="input-data" type="date" class="field-input" />
+              </div>
+            </div>
+
+            <p id="form-error" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3.5 py-2"></p>
+
+            <div class="pt-3 flex flex-wrap items-center gap-3">
+              <button type="submit" class="btn-primary px-6 py-3 text-base flex items-center gap-2 cursor-pointer">
+                <span>Inizia gli esercizi</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Riepilogo stato del lavoro -->
+        <aside class="parchment-card p-6">
+          <div class="flex items-center gap-2.5 border-b border-[#d8cdb8] pb-3 mb-4">
+            <svg class="w-5 h-5 text-[#b8933d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <h3 class="font-title text-base font-bold text-[#1c2a33]">Stato del lavoro</h3>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex justify-between text-sm font-semibold text-[#1c2a33] mb-1.5">
+              <span>Avanzamento complessivo</span>
+              <span id="dati-progress-text">0 / 3</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#e5dccb] rounded-full overflow-hidden border border-[#d8cdb8]">
+              <div id="dati-progress-bar" class="h-full bg-[#b8933d] transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <ul id="dati-games-summary" class="space-y-2.5 text-sm">
+            <!-- Generato via JS -->
+          </ul>
+
+          <div class="mt-5 pt-4 border-t border-[#d8cdb8] text-xs text-[#5a6065] leading-relaxed">
+            <strong>Modalità attuale:</strong> <span id="dati-mode-label">Obbligatorio (in ordine)</span><br />
+            Tutti i progressi vengono salvati automaticamente su questo dispositivo.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCHEDE DEI GIOCHI (2, 3, 4) -->
+    <section id="panel-game" class="tab-panel hidden">
+      <div class="parchment-card p-5 sm:p-6">
+        <!-- Intestazione gioco -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#d8cdb8] pb-4 mb-5">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="game-title" class="font-title text-xl sm:text-2xl font-bold text-[#1c2a33]">Gioco 1</h2>
+              <span id="game-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border">In corso</span>
+            </div>
+            <p class="text-sm text-[#5a6065] mt-1">
+              Risolvi l'esercizio all'interno del riquadro sottostante. Il tempo trascorso viene registrato automaticamente.
+            </p>
+          </div>
+
+          <!-- Cronometro e limite timer -->
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="px-3.5 py-2 rounded-lg bg-[#f4efe4] border border-[#d8cdb8] flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#b8933d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 22h14"/>
+                <path d="M5 2h14"/>
+                <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/>
+                <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+              </svg>
+              <div class="text-xs leading-tight">
+                <div class="text-[#5a6065] font-medium">Tempo trascorso</div>
+                <div id="game-elapsed" class="font-bold text-sm text-[#1c2a33] tabular-nums">00:00</div>
+              </div>
+            </div>
+
+            <div id="game-countdown-box" class="hidden px-3.5 py-2 rounded-lg bg-[#1c2a33] text-[#f4efe4] border border-[#b8933d] flex items-center gap-2">
+              <div class="text-xs leading-tight">
+                <div class="text-[#d4b05e] font-medium">Tempo rimasto</div>
+                <div id="game-countdown" class="font-bold text-sm tabular-nums">00:00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avviso tempo scaduto -->
+        <div id="game-timeout-banner" class="hidden mb-4 px-4 py-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span><strong>Tempo scaduto:</strong> il limite impostato dal docente per questo esercizio è terminato. Puoi comunque concludere e procedere.</span>
+        </div>
+
+        <!-- Banner codice di sblocco ottenuto al completamento -->
+        <div id="game-unlock-code-banner" class="hidden mb-4 px-4 py-3.5 rounded-lg bg-emerald-50 border-2 border-emerald-300 text-emerald-950 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5">
+            <svg class="w-5 h-5 shrink-0 text-emerald-700 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <div>
+              <div class="font-bold">Esercizio completato!</div>
+              <div id="game-unlock-code-text" class="text-emerald-900 mt-0.5">
+                Annota questo codice per sbloccare la scheda successiva.
+              </div>
+            </div>
+          </div>
+          <div class="px-4 py-1.5 rounded-md bg-white border-2 border-[#b8933d] font-title font-bold text-lg tracking-widest text-[#1c2a33] text-center shrink-0" id="game-unlock-code-value">
+            FEUDO1
+          </div>
+        </div>
+
+        <!-- Pannello di sblocco con codice (quando il gioco precedente è risolto ma il codice non è stato inserito) -->
+        <div id="game-locked-panel" class="hidden my-6 p-6 sm:p-8 rounded-xl bg-[#f4efe4] border-2 border-[#b8933d] text-center max-w-lg mx-auto">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-[#1c2a33] text-[#d4b05e] flex items-center justify-center">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <h3 id="locked-panel-title" class="font-title text-xl font-bold text-[#1c2a33] mb-1">Esercizio protetto</h3>
+          <p id="locked-panel-desc" class="text-sm text-[#5a6065] mb-4">
+            Inserisci il codice di sblocco ottenuto dal gioco precedente per accedere a questa esercitazione.
+          </p>
+          <form id="unlock-code-form" class="space-y-3 max-w-xs mx-auto" novalidate>
+            <input
+              id="unlock-code-input"
+              type="text"
+              class="field-input text-center uppercase font-bold tracking-widest"
+              placeholder="Es. FEUDO1"
+              autocomplete="off"
+            />
+            <p id="unlock-code-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              Codice errato. Controlla il codice ottenuto al termine del gioco precedente.
+            </p>
+            <button type="submit" class="btn-primary w-full py-2.5 text-sm cursor-pointer">
+              Sblocca esercizio
+            </button>
+          </form>
+        </div>
+
+        <!-- Iframe LearningApps -->
+        <div id="game-iframe-wrapper" class="iframe-shell">
+          <iframe
+            id="game-iframe"
+            src=""
+            style="border:0px;width:100%;height:540px"
+            allowfullscreen="true"
+            webkitallowfullscreen="true"
+            mozallowfullscreen="true"
+            title="Esercizio LearningApps"
+          ></iframe>
+        </div>
+
+        <!-- Azioni inferiori -->
+        <div class="mt-5 pt-4 border-t border-[#d8cdb8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-manual-complete" type="button" class="btn-outline px-4 py-2 text-sm cursor-pointer">
+              Segna esercizio come concluso
+            </button>
+            <span class="text-xs text-[#5a6065]">
+              Usa questo pulsante se l'esercizio non comunica automaticamente la fine.
+            </span>
+          </div>
+
+          <button id="btn-next-step" type="button" class="btn-primary px-5 py-2.5 text-sm flex items-center justify-center gap-2 cursor-pointer" disabled>
+            <span id="btn-next-label">Vai al gioco successivo</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+              <polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEDA 5: REPORT -->
+    <section id="panel-report" class="tab-panel hidden">
+      <div class="parchment-card p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-[#b8933d] pb-4 mb-6">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-[#b8933d]">Archivio Didattico — Riepilogo</p>
+            <h2 class="font-title text-2xl sm:text-3xl font-bold text-[#1c2a33] mt-0.5">Report dello Svolgimento</h2>
+          </div>
+          <div class="text-sm text-[#5a6065] sm:text-right">
+            <div>Stato complessivo: <strong id="report-overall-status" class="text-[#1c2a33]">0/3 completati</strong></div>
+            <div>Durata totale: <strong id="report-total-duration" class="text-[#1c2a33]">00:00</strong></div>
+          </div>
+        </div>
+
+        <!-- Dati alunno -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 p-4 rounded-lg bg-[#f4efe4] border border-[#d8cdb8]">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-[#5a6065] font-semibold">Nome</div>
+            <div id="rep-nome" class="font-semibold text-[#1c2a33] mt-0.5">—</div>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-wider text-[#5a6065] font-semibold">Cognome</div>
+            <div id="rep-cognome" class="font-semibold text-[#1c2a33] mt-0.5">—</div>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-wider text-[#5a6065] font-semibold">Classe</div>
+            <div id="rep-classe" class="font-semibold text-[#1c2a33] mt-0.5">—</div>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-wider text-[#5a6065] font-semibold">Data</div>
+            <div id="rep-data" class="font-semibold text-[#1c2a33] mt-0.5">—</div>
+          </div>
+        </div>
+
+        <!-- Tabella dettagliata -->
+        <div class="overflow-x-auto rounded-lg border border-[#d8cdb8]">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-[#1c2a33] text-[#f4efe4]">
+                <th class="py-3 px-4 font-semibold">Esercizio</th>
+                <th class="py-3 px-4 font-semibold">Stato</th>
+                <th class="py-3 px-4 font-semibold">Metodo</th>
+                <th class="py-3 px-4 font-semibold">Tempo</th>
+                <th class="py-3 px-4 font-semibold">Inizio</th>
+                <th class="py-3 px-4 font-semibold">Fine</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body" class="divide-y divide-[#d8cdb8] bg-[#fffdf9]">
+              <!-- Generato via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pulsanti azione report -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 no-print">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btn-download-json" type="button" class="btn-primary px-5 py-2.5 text-sm flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Scarica Report JSON</span>
+            </button>
+
+            <button id="btn-print-report" type="button" class="btn-outline px-5 py-2.5 text-sm flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              <span>Stampa / Salva PDF</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="switchTab('dati')" class="text-sm font-semibold text-[#1c2a33] hover:text-[#b8933d] underline cursor-pointer">
+            Torna ai Dati
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER DISCRETO -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-6 pt-2 text-center text-xs text-[#6a6357] no-print">
+    Archivio didattico digitale — Percorso di storia medievale: il mondo feudale.
+  </footer>
+
+  <!-- MODALE AREA DOCENTE -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 no-print" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="bg-[#fbf8f1] border-2 border-[#b8933d] rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
+
+      <!-- Vista 1: Login Password -->
+      <div id="teacher-auth-view">
+        <div class="flex items-center justify-between border-b border-[#d8cdb8] pb-3 mb-4">
+          <h2 id="teacher-modal-title" class="font-title text-xl font-bold text-[#1c2a33]">Area docente</h2>
+          <button type="button" onclick="closeTeacherModal()" class="text-[#5a6065] hover:text-[#1c2a33] text-xl font-bold leading-none px-2 py-1 cursor-pointer" aria-label="Chiudi">&times;</button>
+        </div>
+        <p class="text-sm text-[#5a6065] mb-4">
+          Inserisci la password per accedere alle impostazioni del percorso. Per il recupero rapido dei codici inserisci anche Nome e Cognome autorizzati.
+        </p>
+        <form id="teacher-login-form" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="teacher-nome-input" class="block text-sm font-semibold text-[#1c2a33] mb-1">Nome <span class="text-xs font-normal text-[#5a6065]">(opzionale)</span></label>
+              <input id="teacher-nome-input" type="text" class="field-input" placeholder="Es. Giulia" autocomplete="off" />
+            </div>
+            <div>
+              <label for="teacher-cognome-input" class="block text-sm font-semibold text-[#1c2a33] mb-1">Cognome <span class="text-xs font-normal text-[#5a6065]">(opzionale)</span></label>
+              <input id="teacher-cognome-input" type="text" class="field-input" placeholder="Es. Fumolo" autocomplete="off" />
+            </div>
+          </div>
+          <div>
+            <label for="teacher-password-input" class="block text-sm font-semibold text-[#1c2a33] mb-1">Password</label>
+            <input id="teacher-password-input" type="password" class="field-input" placeholder="Inserisci password docente" autocomplete="off" />
+          </div>
+          <p id="teacher-auth-error" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+            Password errata. Riprova.
+          </p>
+          <div class="pt-2 flex items-center gap-2.5">
+            <button type="submit" class="btn-primary px-5 py-2 text-sm cursor-pointer">Accedi</button>
+            <button type="button" onclick="closeTeacherModal()" class="btn-outline px-4 py-2 text-sm cursor-pointer">Chiudi</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Vista 2: Pannello Impostazioni Docente -->
+      <div id="teacher-settings-view" class="hidden">
+        <div class="flex items-center justify-between border-b border-[#d8cdb8] pb-3 mb-4">
+          <h2 class="font-title text-xl font-bold text-[#1c2a33]">Area docente</h2>
+          <button type="button" onclick="closeTeacherModal()" class="text-[#5a6065] hover:text-[#1c2a33] text-xl font-bold leading-none px-2 py-1 cursor-pointer" aria-label="Chiudi">&times;</button>
+        </div>
+
+        <!-- Sezione riservata: Riepilogo e Recupero Codici (visibile solo per Giulia Fumolo) -->
+        <div id="teacher-codes-recovery-section" class="hidden mb-5 p-4 rounded-xl bg-[#f4efe4] border-2 border-[#b8933d]">
+          <div class="flex items-center justify-between gap-2 border-b border-[#d8cdb8] pb-2 mb-3">
+            <h3 class="font-title text-sm font-bold text-[#1c2a33]">Riepilogo e Recupero Codici</h3>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1c2a33] text-[#d4b05e]">Giulia Fumolo</span>
+          </div>
+          <div id="teacher-codes-recovery-list" class="space-y-2 text-xs mb-3">
+            <!-- Popolato via JS -->
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-all-codes" type="button" class="btn-primary px-3 py-1.5 text-xs cursor-pointer">
+              Copia tutti i codici
+            </button>
+            <button id="btn-restore-default-codes" type="button" class="btn-outline px-3 py-1.5 text-xs cursor-pointer">
+              Ripristina codici predefiniti
+            </button>
+          </div>
+        </div>
+
+        <div id="teacher-codes-locked-notice" class="hidden mb-5 px-3.5 py-2.5 rounded-lg bg-[#f4efe4] border border-[#d8cdb8] text-xs text-[#5a6065]">
+          Il recupero rapido dei codici è riservato all'account docente autorizzato (Nome e Cognome).
+        </div>
+
+        <!-- Ordine delle schede -->
+        <div class="mb-5">
+          <h3 class="text-sm font-bold text-[#1c2a33] mb-2">Ordine delle schede</h3>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-[#d8cdb8] bg-[#fffdf9] cursor-pointer hover:border-[#b8933d]">
+              <input type="radio" name="ordine-schede" value="obbligatorio" class="accent-[#1e2f2b]" />
+              <span><strong>Obbligatorio:</strong> gioco 1, poi 2, poi 3 (con codice di sblocco)</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-2 rounded-lg border border-[#d8cdb8] bg-[#fffdf9] cursor-pointer hover:border-[#b8933d]">
+              <input type="radio" name="ordine-schede" value="libero" class="accent-[#1e2f2b]" />
+              <span><strong>Libero:</strong> l'alunno sceglie quale gioco risolvere</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Codici di sblocco -->
+        <div class="mb-5">
+          <label class="flex items-center gap-2 text-sm font-bold text-[#1c2a33] mb-2 cursor-pointer">
+            <input id="require-unlock-code" type="checkbox" class="accent-[#1e2f2b] w-4 h-4" />
+            <span>Richiedi codice di sblocco tra un gioco e il successivo</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+            <div>
+              <label for="code-g2" class="block text-xs font-semibold text-[#5a6065] mb-1">Codice per Gioco 2</label>
+              <input id="code-g2" type="text" class="field-input uppercase font-semibold tracking-wider" value="FEUDO1" />
+            </div>
+            <div>
+              <label for="code-g3" class="block text-xs font-semibold text-[#5a6065] mb-1">Codice per Gioco 3</label>
+              <input id="code-g3" type="text" class="field-input uppercase font-semibold tracking-wider" value="FEUDO2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tempo per ogni gioco -->
+        <div class="mb-5">
+          <h3 class="text-sm font-bold text-[#1c2a33] mb-2">Tempo per ogni gioco (secondi, 0 = nessun timer)</h3>
+          <div class="space-y-3">
+            <div>
+              <label for="timer-g1" class="block text-xs font-semibold text-[#5a6065] mb-1">Gioco 1</label>
+              <input id="timer-g1" type="number" min="0" step="1" class="field-input" value="0" />
+            </div>
+            <div>
+              <label for="timer-g2" class="block text-xs font-semibold text-[#5a6065] mb-1">Gioco 2</label>
+              <input id="timer-g2" type="number" min="0" step="1" class="field-input" value="0" />
+            </div>
+            <div>
+              <label for="timer-g3" class="block text-xs font-semibold text-[#5a6065] mb-1">Gioco 3</label>
+              <input id="timer-g3" type="number" min="0" step="1" class="field-input" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti azione docente -->
+        <div class="flex flex-wrap items-center gap-2.5 mb-3">
+          <button id="btn-teacher-save" type="button" class="btn-primary px-4 py-2 text-sm cursor-pointer">
+            Salva
+          </button>
+          <button id="btn-teacher-test-solve" type="button" class="btn-outline px-4 py-2 text-sm cursor-pointer" disabled>
+            Prova: segna come risolto
+          </button>
+          <button type="button" onclick="closeTeacherModal()" class="btn-outline px-4 py-2 text-sm cursor-pointer">
+            Chiudi
+          </button>
+        </div>
+
+        <p class="text-xs text-[#5a6065] leading-relaxed mb-4">
+          Il pulsante di prova si attiva solo se un gioco è aperto e in corso.
+        </p>
+
+        <div class="pt-3 border-t border-[#d8cdb8] flex items-center justify-between">
+          <button id="btn-reset-session" type="button" class="text-xs font-semibold text-red-700 hover:underline cursor-pointer">
+            Azzera sessione alunno
+          </button>
+          <span class="text-xs text-[#5a6065]">Password predefinita attiva</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NOTIFICA TOAST -->
+  <div id="toast-box" class="no-print">
+    <div id="toast-content" class="bg-[#1c2a33] text-[#f4efe4] border border-[#b8933d] rounded-lg shadow-xl px-4 py-3 text-sm font-medium"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'feudalesimo_percorso_v1';
+      const TEACHER_PASSWORD = 'feudo2026';
+
+      // Definizione dei 3 giochi LearningApps
+      const GAMES_CONFIG = [
+        {
+          id: 'g1',
+          num: 1,
+          titolo: 'Gioco 1',
+          url: 'https://learningapps.org/watch?v=p9kma3m3a26'
+        },
+        {
+          id: 'g2',
+          num: 2,
+          titolo: 'Gioco 2',
+          url: 'https://learningapps.org/watch?v=pu7dgadft26'
+        },
+        {
+          id: 'g3',
+          num: 3,
+          titolo: 'Gioco 3',
+          url: 'https://learningapps.org/watch?v=pwz6hxwij26'
+        }
+      ];
+
+      // Icone SVG inline essenziali
+      const ICONS = {
+        lock: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+        check: '<svg class="w-4 h-4 shrink-0 text-[#2f6f4e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>',
+        play: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
+        clock: '<svg class="w-4 h-4 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+        report: '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+      };
+
+      function getTodayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function createDefaultState() {
+        return {
+          alunno: {
+            nome: '',
+            cognome: '',
+            classe: '',
+            data: getTodayISO()
+          },
+          impostazioni: {
+            ordine: 'obbligatorio', // 'obbligatorio' | 'libero'
+            richiediCodice: true,
+            codiciSblocco: { g2: 'FEUDO1', g3: 'FEUDO2' },
+            limitiTimerSecondi: { g1: 0, g2: 0, g3: 0 }
+          },
+          inizioPercorso: null,
+          finePercorso: null,
+          giochi: {
+            g1: { stato: 'non_iniziato', metodo: null, inizio: null, fine: null, durataSecondi: 0, sbloccatoConCodice: true, codiceInserito: null },
+            g2: { stato: 'non_iniziato', metodo: null, inizio: null, fine: null, durataSecondi: 0, sbloccatoConCodice: false, codiceInserito: null },
+            g3: { stato: 'non_iniziato', metodo: null, inizio: null, fine: null, durataSecondi: 0, sbloccatoConCodice: false, codiceInserito: null }
+          }
+        };
+      }
+
+      let state = loadState();
+      let activeTab = 'dati';
+      let timerInterval = null;
+      let toastTimeout = null;
+      let teacherUnlocked = false;
+      let teacherIsAuthorizedForCodes = false;
+      let loadedGameId = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            alunno: { ...def.alunno, ...(parsed.alunno || {}) },
+            impostazioni: {
+              ordine: parsed.impostazioni?.ordine === 'libero' ? 'libero' : 'obbligatorio',
+              richiediCodice: typeof parsed.impostazioni?.richiediCodice === 'boolean' ? parsed.impostazioni.richiediCodice : true,
+              codiciSblocco: {
+                g2: (parsed.impostazioni?.codiciSblocco?.g2 || 'FEUDO1').toString().trim().toUpperCase(),
+                g3: (parsed.impostazioni?.codiciSblocco?.g3 || 'FEUDO2').toString().trim().toUpperCase()
+              },
+              limitiTimerSecondi: {
+                g1: Math.max(0, Number(parsed.impostazioni?.limitiTimerSecondi?.g1) || 0),
+                g2: Math.max(0, Number(parsed.impostazioni?.limitiTimerSecondi?.g2) || 0),
+                g3: Math.max(0, Number(parsed.impostazioni?.limitiTimerSecondi?.g3) || 0)
+              }
+            },
+            inizioPercorso: parsed.inizioPercorso || null,
+            finePercorso: parsed.finePercorso || null,
+            giochi: {
+              g1: { ...def.giochi.g1, ...(parsed.giochi?.g1 || {}) },
+              g2: { ...def.giochi.g2, ...(parsed.giochi?.g2 || {}) },
+              g3: { ...def.giochi.g3, ...(parsed.giochi?.g3 || {}) }
+            }
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignora eventuali limiti di storage
+        }
+      }
+
+      function formatDuration(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function formatTimeISO(iso) {
+        if (!iso) return '—';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch (e) {
+          return '—';
+        }
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        const content = document.getElementById('toast-content');
+        content.textContent = msg;
+        box.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => box.classList.remove('show'), 3200);
+      }
+
+      function hasStudentData() {
+        return Boolean(
+          state.alunno.nome.trim() &&
+          state.alunno.cognome.trim() &&
+          state.alunno.classe.trim()
+        );
+      }
+
+      function isGameUnlocked(gameId) {
+        if (state.impostazioni.ordine === 'libero') return true;
+        if (!hasStudentData() || !state.inizioPercorso) return false;
+        if (gameId === 'g1') return true;
+        if (gameId === 'g2') return state.giochi.g1.stato === 'completato';
+        if (gameId === 'g3') return state.giochi.g2.stato === 'completato';
+        return false;
+      }
+
+      function needsUnlockCode(gameId) {
+        if (state.impostazioni.ordine === 'libero') return false;
+        if (!state.impostazioni.richiediCodice) return false;
+        if (gameId === 'g1') return false;
+        return !state.giochi[gameId].sbloccatoConCodice;
+      }
+
+      function isReportUnlocked() {
+        if (state.impostazioni.ordine === 'libero') return true;
+        return countCompleted() === 3;
+      }
+
+      function statusLabel(stato) {
+        switch (stato) {
+          case 'completato': return 'Completato';
+          case 'in_corso': return 'In corso';
+          case 'tempo_scaduto': return 'Tempo scaduto';
+          default: return 'Non iniziato';
+        }
+      }
+
+      function updateNavAndSummary() {
+        const completed = countCompleted();
+        document.getElementById('nav-progress-badge').textContent = `${completed} / 3`;
+        document.getElementById('dati-progress-text').textContent = `${completed} / 3`;
+        document.getElementById('dati-progress-bar').style.width = `${(completed / 3) * 100}%`;
+        document.getElementById('dati-mode-label').textContent =
+          state.impostazioni.ordine === 'obbligatorio'
+            ? 'Obbligatorio (gioco 1, poi 2, poi 3)'
+            : 'Libero (scelta autonoma)';
+
+        // Aggiorna tab giochi
+        GAMES_CONFIG.forEach(cfg => {
+          const btn = document.getElementById(`tab-${cfg.id}`);
+          const iconEl = document.getElementById(`icon-${cfg.id}`);
+          const unlocked = isGameUnlocked(cfg.id);
+          const gState = state.giochi[cfg.id];
+
+          btn.disabled = !unlocked;
+          if (gState.stato === 'completato') {
+            iconEl.innerHTML = ICONS.check;
+          } else if (!unlocked) {
+            iconEl.innerHTML = ICONS.lock;
+          } else if (gState.stato === 'tempo_scaduto') {
+            iconEl.innerHTML = ICONS.clock;
+          } else {
+            iconEl.innerHTML = ICONS.play;
+          }
+        });
+
+        // Tab report
+        const repBtn = document.getElementById('tab-report');
+        const repIcon = document.getElementById('icon-report');
+        const repUnlocked = isReportUnlocked();
+        repBtn.disabled = !repUnlocked;
+        repIcon.innerHTML = repUnlocked ? ICONS.report : ICONS.lock;
+
+        // Lista riepilogo nella scheda Dati
+        const summaryUl = document.getElementById('dati-games-summary');
+        summaryUl.innerHTML = GAMES_CONFIG.map(cfg => {
+          const g = state.giochi[cfg.id];
+          const unlocked = isGameUnlocked(cfg.id);
+          let badgeClass = 'bg-[#e5dccb] text-[#4b463c]';
+          let label = unlocked ? 'Pronto' : 'Bloccato';
+          if (g.stato === 'completato') {
+            badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+            label = 'Completato';
+          } else if (g.stato === 'tempo_scaduto') {
+            badgeClass = 'bg-amber-100 text-amber-800 border border-amber-200';
+            label = 'Tempo scaduto';
+          } else if (g.stato === 'in_corso') {
+            badgeClass = 'bg-sky-100 text-sky-800 border border-sky-200';
+            label = 'In corso';
+          }
+          return `
+            <li class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#fffdf9] border border-[#d8cdb8]">
+              <span class="font-semibold text-[#1c2a33]">${cfg.titolo}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${label}</span>
+            </li>
+          `;
+        }).join('');
+
+        // Stile tab attiva
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.id === `tab-${activeTab}`;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        updateTeacherTestButton();
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimerForGame(gameId) {
+        stopTimer();
+        timerInterval = setInterval(() => {
+          if (activeTab !== gameId) return;
+          const g = state.giochi[gameId];
+          if (g.stato === 'completato') {
+            stopTimer();
+            return;
+          }
+
+          g.durataSecondi = (g.durataSecondi || 0) + 1;
+          const limit = state.impostazioni.limitiTimerSecondi[gameId] || 0;
+
+          if (limit > 0 && g.durataSecondi >= limit && g.stato !== 'tempo_scaduto') {
+            g.stato = 'tempo_scaduto';
+            showToast(`Tempo scaduto per ${GAMES_CONFIG.find(x => x.id === gameId).titolo}.`);
+            renderGamePanel(gameId);
+            updateNavAndSummary();
+          }
+
+          saveState();
+          updateGameTimerDisplay(gameId);
+        }, 1000);
+      }
+
+      function updateGameTimerDisplay(gameId) {
+        const g = state.giochi[gameId];
+        const elapsedEl = document.getElementById('game-elapsed');
+        const countdownBox = document.getElementById('game-countdown-box');
+        const countdownEl = document.getElementById('game-countdown');
+
+        elapsedEl.textContent = formatDuration(g.durataSecondi);
+
+        const limit = state.impostazioni.limitiTimerSecondi[gameId] || 0;
+        if (limit > 0) {
+          countdownBox.classList.remove('hidden');
+          const remaining = Math.max(0, limit - g.durataSecondi);
+          countdownEl.textContent = formatDuration(remaining);
+        } else {
+          countdownBox.classList.add('hidden');
+        }
+      }
+
+      function renderGamePanel(gameId) {
+        const cfg = GAMES_CONFIG.find(x => x.id === gameId);
+        const g = state.giochi[gameId];
+
+        document.getElementById('game-title').textContent = cfg.titolo;
+
+        const badge = document.getElementById('game-status-badge');
+        badge.textContent = statusLabel(g.stato);
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ';
+        if (g.stato === 'completato') {
+          badge.className += 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        } else if (g.stato === 'tempo_scaduto') {
+          badge.className += 'bg-amber-100 text-amber-800 border-amber-300';
+        } else {
+          badge.className += 'bg-sky-100 text-sky-900 border-sky-300';
+        }
+
+        // Banner timeout
+        document.getElementById('game-timeout-banner').classList.toggle('hidden', g.stato !== 'tempo_scaduto');
+
+        // Banner codice di sblocco ottenuto al completamento (solo g1 -> g2, g2 -> g3)
+        const unlockBanner = document.getElementById('game-unlock-code-banner');
+        const nextGameId = gameId === 'g1' ? 'g2' : (gameId === 'g2' ? 'g3' : null);
+        if (g.stato === 'completato' && nextGameId && state.impostazioni.ordine === 'obbligatorio' && state.impostazioni.richiediCodice) {
+          const nextTitle = GAMES_CONFIG.find(x => x.id === nextGameId).titolo;
+          document.getElementById('game-unlock-code-text').textContent =
+            `Annota questo codice per sbloccare ${nextTitle}:`;
+          document.getElementById('game-unlock-code-value').textContent =
+            state.impostazioni.codiciSblocco[nextGameId] || (nextGameId === 'g2' ? 'FEUDO1' : 'FEUDO2');
+          unlockBanner.classList.remove('hidden');
+        } else {
+          unlockBanner.classList.add('hidden');
+        }
+
+        // Gestione pannello di blocco con codice vs iframe
+        const lockedPanel = document.getElementById('game-locked-panel');
+        const iframeWrapper = document.getElementById('game-iframe-wrapper');
+        const manualBtn = document.getElementById('btn-manual-complete');
+        const nextBtn = document.getElementById('btn-next-step');
+        const isLockedByCode = needsUnlockCode(gameId);
+
+        if (isLockedByCode) {
+          const prevTitle = gameId === 'g2' ? 'Gioco 1' : 'Gioco 2';
+          document.getElementById('locked-panel-title').textContent = `Sblocca ${cfg.titolo}`;
+          document.getElementById('locked-panel-desc').textContent =
+            `Inserisci il codice di sblocco ottenuto dal ${prevTitle} per accedere a questa esercitazione.`;
+          document.getElementById('unlock-code-error').classList.add('hidden');
+          lockedPanel.classList.remove('hidden');
+          iframeWrapper.classList.add('hidden');
+          manualBtn.disabled = true;
+          nextBtn.disabled = true;
+        } else {
+          lockedPanel.classList.add('hidden');
+          iframeWrapper.classList.remove('hidden');
+
+          // Carica iframe solo se cambia gioco
+          const iframe = document.getElementById('game-iframe');
+          if (loadedGameId !== gameId) {
+            iframe.src = cfg.url;
+            loadedGameId = gameId;
+          }
+
+          manualBtn.disabled = g.stato === 'completato';
+          manualBtn.textContent = g.stato === 'completato' ? 'Esercizio completato' : 'Segna esercizio come concluso';
+
+          const isLast = gameId === 'g3';
+          document.getElementById('btn-next-label').textContent = isLast ? 'Vai al Report' : 'Vai al gioco successivo';
+
+          if (state.impostazioni.ordine === 'libero') {
+            nextBtn.disabled = false;
+          } else {
+            nextBtn.disabled = g.stato !== 'completato';
+          }
+        }
+
+        updateGameTimerDisplay(gameId);
+      }
+
+      function markGameCompleted(gameId, metodo) {
+        const g = state.giochi[gameId];
+        if (!g) return;
+
+        const nowIso = new Date().toISOString();
+        if (!g.inizio) g.inizio = nowIso;
+        g.fine = nowIso;
+        g.stato = 'completato';
+        g.metodo = metodo; // 'Automatico' | 'Manuale' | 'Prova docente'
+
+        if (countCompleted() === 3 && !state.finePercorso) {
+          state.finePercorso = nowIso;
+        }
+
+        saveState();
+        stopTimer();
+        updateNavAndSummary();
+        if (activeTab === gameId) {
+          renderGamePanel(gameId);
+        }
+        if (activeTab === 'report') {
+          renderReportPanel();
+        }
+        showToast(`${GAMES_CONFIG.find(x => x.id === gameId).titolo} completato (${metodo}).`);
+      }
+
+      function renderReportPanel() {
+        document.getElementById('rep-nome').textContent = state.alunno.nome || '—';
+        document.getElementById('rep-cognome').textContent = state.alunno.cognome || '—';
+        document.getElementById('rep-classe').textContent = state.alunno.classe || '—';
+        document.getElementById('rep-data').textContent = state.alunno.data || '—';
+
+        const completed = countCompleted();
+        const totalSec = GAMES_CONFIG.reduce((sum, cfg) => sum + (state.giochi[cfg.id].durataSecondi || 0), 0);
+
+        document.getElementById('report-overall-status').textContent = `${completed}/3 completati`;
+        document.getElementById('report-total-duration').textContent = formatDuration(totalSec);
+
+        const tbody = document.getElementById('report-table-body');
+        tbody.innerHTML = GAMES_CONFIG.map(cfg => {
+          const g = state.giochi[cfg.id];
+          let statusBadge = 'bg-[#ece4d3] text-[#4b463c]';
+          if (g.stato === 'completato') statusBadge = 'bg-emerald-100 text-emerald-800';
+          else if (g.stato === 'tempo_scaduto') statusBadge = 'bg-amber-100 text-amber-800';
+          else if (g.stato === 'in_corso') statusBadge = 'bg-sky-100 text-sky-800';
+
+          return `
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#1c2a33]">${cfg.titolo}</td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadge}">${statusLabel(g.stato)}</span>
+              </td>
+              <td class="py-3 px-4 text-[#4b463c]">${g.metodo || '—'}</td>
+              <td class="py-3 px-4 font-semibold tabular-nums text-[#1c2a33]">${formatDuration(g.durataSecondi)}</td>
+              <td class="py-3 px-4 text-[#4b463c] tabular-nums">${formatTimeISO(g.inizio)}</td>
+              <td class="py-3 px-4 text-[#4b463c] tabular-nums">${formatTimeISO(g.fine)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.switchTab = function (tabId) {
+        if (['g1', 'g2', 'g3'].includes(tabId) && !isGameUnlocked(tabId)) {
+          showToast('Completa prima il gioco precedente per sbloccare questo esercizio.');
+          return;
+        }
+        if (tabId === 'report' && !isReportUnlocked()) {
+          showToast('Completa tutti i giochi per aprire il Report finale.');
+          return;
+        }
+
+        activeTab = tabId;
+        stopTimer();
+
+        document.getElementById('panel-dati').classList.toggle('hidden', tabId !== 'dati');
+        document.getElementById('panel-game').classList.toggle('hidden', !['g1', 'g2', 'g3'].includes(tabId));
+        document.getElementById('panel-report').classList.toggle('hidden', tabId !== 'report');
+
+        if (['g1', 'g2', 'g3'].includes(tabId)) {
+          const g = state.giochi[tabId];
+          const lockedByCode = needsUnlockCode(tabId);
+          if (!lockedByCode && g.stato === 'non_iniziato') {
+            g.stato = 'in_corso';
+            g.inizio = new Date().toISOString();
+            saveState();
+          }
+          renderGamePanel(tabId);
+          if (!lockedByCode && g.stato !== 'completato') {
+            startTimerForGame(tabId);
+          }
+        } else if (tabId === 'report') {
+          renderReportPanel();
+        }
+
+        updateNavAndSummary();
+      };
+
+      // Form Dati alunno
+      function syncStudentInputs() {
+        document.getElementById('input-nome').value = state.alunno.nome || '';
+        document.getElementById('input-cognome').value = state.alunno.cognome || '';
+        document.getElementById('input-classe').value = state.alunno.classe || '';
+        document.getElementById('input-data').value = state.alunno.data || getTodayISO();
+      }
+
+      document.getElementById('student-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nome = document.getElementById('input-nome').value.trim();
+        const cognome = document.getElementById('input-cognome').value.trim();
+        const classe = document.getElementById('input-classe').value.trim();
+        const data = document.getElementById('input-data').value || getTodayISO();
+        const errBox = document.getElementById('form-error');
+
+        if (!nome || !cognome || !classe) {
+          errBox.textContent = 'Compila Nome, Cognome e Classe prima di iniziare gli esercizi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        errBox.classList.add('hidden');
+
+        state.alunno = { nome, cognome, classe, data };
+        if (!state.inizioPercorso) {
+          state.inizioPercorso = new Date().toISOString();
+        }
+        saveState();
+        switchTab('g1');
+      });
+
+      // Pulsante completamento manuale
+      document.getElementById('btn-manual-complete').addEventListener('click', () => {
+        if (['g1', 'g2', 'g3'].includes(activeTab)) {
+          markGameCompleted(activeTab, 'Manuale');
+        }
+      });
+
+      // Form sblocco con codice
+      document.getElementById('unlock-code-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!['g2', 'g3'].includes(activeTab)) return;
+        const input = document.getElementById('unlock-code-input');
+        const err = document.getElementById('unlock-code-error');
+        const entered = input.value.trim().toUpperCase();
+        const expected = (state.impostazioni.codiciSblocco[activeTab] || '').trim().toUpperCase();
+
+        if (!entered || entered !== expected) {
+          err.classList.remove('hidden');
+          return;
+        }
+
+        err.classList.add('hidden');
+        input.value = '';
+        const g = state.giochi[activeTab];
+        g.sbloccatoConCodice = true;
+        g.codiceInserito = entered;
+        if (g.stato === 'non_iniziato') {
+          g.stato = 'in_corso';
+          g.inizio = new Date().toISOString();
+        }
+        saveState();
+        renderGamePanel(activeTab);
+        startTimerForGame(activeTab);
+        updateNavAndSummary();
+        showToast(`${GAMES_CONFIG.find(x => x.id === activeTab).titolo} sbloccato!`);
+      });
+
+      // Pulsante vai al successivo
+      document.getElementById('btn-next-step').addEventListener('click', () => {
+        if (activeTab === 'g1') switchTab('g2');
+        else if (activeTab === 'g2') switchTab('g3');
+        else if (activeTab === 'g3') switchTab('report');
+      });
+
+      // Ascolto messaggi postMessage da LearningApps
+      window.addEventListener('message', (event) => {
+        if (!['g1', 'g2', 'g3'].includes(activeTab)) return;
+        const data = event.data;
+        if (typeof data === 'string' && (data.includes('solved') || data.includes('AppSolved'))) {
+          if (state.giochi[activeTab].stato !== 'completato') {
+            markGameCompleted(activeTab, 'Automatico');
+          }
+        }
+      });
+
+      function countCompleted() {
+        return GAMES_CONFIG.filter(cfg => state.giochi[cfg.id].stato === 'completato').length;
+      }
+
+      function updateTeacherTestButton() {
+        const btn = document.getElementById('btn-teacher-test-solve');
+        if (!btn) return;
+        const isGameOpen = ['g1', 'g2', 'g3'].includes(activeTab);
+        const canSolve = isGameOpen && state.giochi[activeTab].stato !== 'completato' && !needsUnlockCode(activeTab);
+        btn.disabled = !canSolve;
+      }
+
+      function updateTeacherCodesRecovery() {
+        const section = document.getElementById('teacher-codes-recovery-section');
+        const notice = document.getElementById('teacher-codes-locked-notice');
+        const list = document.getElementById('teacher-codes-recovery-list');
+
+        if (!teacherIsAuthorizedForCodes) {
+          section.classList.add('hidden');
+          notice.classList.remove('hidden');
+          return;
+        }
+
+        notice.classList.add('hidden');
+        section.classList.remove('hidden');
+
+        const codeG2 = (state.impostazioni.codiciSblocco.g2 || 'FEUDO1').toUpperCase();
+        const codeG3 = (state.impostazioni.codiciSblocco.g3 || 'FEUDO2').toUpperCase();
+        const g2 = state.giochi.g2;
+        const g3 = state.giochi.g3;
+
+        list.innerHTML = `
+          <div class="p-2.5 rounded-lg bg-[#fffdf9] border border-[#d8cdb8] flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[#1c2a33]">Codice Gioco 2 (dopo Gioco 1)</span>
+              <span class="px-2 py-0.5 rounded bg-[#1c2a33] text-[#d4b05e] font-bold tracking-widest">${codeG2}</span>
+            </div>
+            <div class="text-[#5a6065] flex items-center justify-between">
+              <span>Stato sblocco: <strong>${g2.sbloccatoConCodice ? 'Sbloccato' : 'Bloccato'}</strong></span>
+              <span>Inserito: <strong>${g2.codiceInserito || '—'}</strong></span>
+            </div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[#fffdf9] border border-[#d8cdb8] flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[#1c2a33]">Codice Gioco 3 (dopo Gioco 2)</span>
+              <span class="px-2 py-0.5 rounded bg-[#1c2a33] text-[#d4b05e] font-bold tracking-widest">${codeG3}</span>
+            </div>
+            <div class="text-[#5a6065] flex items-center justify-between">
+              <span>Stato sblocco: <strong>${g3.sbloccatoConCodice ? 'Sbloccato' : 'Bloccato'}</strong></span>
+              <span>Inserito: <strong>${g3.codiceInserito || '—'}</strong></span>
+            </div>
+          </div>
+        `;
+      }
+
+      function populateTeacherForm() {
+        const radio = document.querySelector(`input[name="ordine-schede"][value="${state.impostazioni.ordine}"]`);
+        if (radio) radio.checked = true;
+        document.getElementById('require-unlock-code').checked = Boolean(state.impostazioni.richiediCodice);
+        document.getElementById('code-g2').value = state.impostazioni.codiciSblocco.g2 || 'FEUDO1';
+        document.getElementById('code-g3').value = state.impostazioni.codiciSblocco.g3 || 'FEUDO2';
+        document.getElementById('timer-g1').value = state.impostazioni.limitiTimerSecondi.g1 || 0;
+        document.getElementById('timer-g2').value = state.impostazioni.limitiTimerSecondi.g2 || 0;
+        document.getElementById('timer-g3').value = state.impostazioni.limitiTimerSecondi.g3 || 0;
+        updateTeacherCodesRecovery();
+        updateTeacherTestButton();
+      }
+
+      function openTeacherModal() {
+        document.getElementById('teacher-modal').classList.remove('hidden');
+        document.getElementById('teacher-auth-error').classList.add('hidden');
+        document.getElementById('teacher-password-input').value = '';
+        document.getElementById('teacher-nome-input').value = '';
+        document.getElementById('teacher-cognome-input').value = '';
+
+        if (teacherUnlocked) {
+          document.getElementById('teacher-auth-view').classList.add('hidden');
+          document.getElementById('teacher-settings-view').classList.remove('hidden');
+          populateTeacherForm();
+        } else {
+          document.getElementById('teacher-auth-view').classList.remove('hidden');
+          document.getElementById('teacher-settings-view').classList.add('hidden');
+          setTimeout(() => document.getElementById('teacher-nome-input').focus(), 50);
+        }
+      }
+
+      window.closeTeacherModal = function () {
+        document.getElementById('teacher-modal').classList.add('hidden');
+      };
+
+      document.getElementById('btn-open-teacher').addEventListener('click', openTeacherModal);
+
+      document.getElementById('teacher-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nome = document.getElementById('teacher-nome-input').value.trim().toLowerCase();
+        const cognome = document.getElementById('teacher-cognome-input').value.trim().toLowerCase();
+        const pwd = document.getElementById('teacher-password-input').value;
+        const err = document.getElementById('teacher-auth-error');
+        if (pwd === TEACHER_PASSWORD) {
+          teacherUnlocked = true;
+          teacherIsAuthorizedForCodes = (nome === 'giulia' && cognome === 'fumolo');
+          err.classList.add('hidden');
+          document.getElementById('teacher-auth-view').classList.add('hidden');
+          document.getElementById('teacher-settings-view').classList.remove('hidden');
+          populateTeacherForm();
+          if (teacherIsAuthorizedForCodes) {
+            showToast('Accesso autorizzato: recupero codici attivo.');
+          }
+        } else {
+          err.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-copy-all-codes').addEventListener('click', () => {
+        const codeG2 = (state.impostazioni.codiciSblocco.g2 || 'FEUDO1').toUpperCase();
+        const codeG3 = (state.impostazioni.codiciSblocco.g3 || 'FEUDO2').toUpperCase();
+        const text = `Codici di sblocco - Il Mondo Feudale\nGioco 2 (dopo Gioco 1): ${codeG2}\nGioco 3 (dopo Gioco 2): ${codeG3}`;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Codici copiati negli appunti!');
+        } catch (err) {
+          showToast('Impossibile copiare automaticamente i codici.');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      document.getElementById('btn-restore-default-codes').addEventListener('click', () => {
+        state.impostazioni.codiciSblocco = { g2: 'FEUDO1', g3: 'FEUDO2' };
+        document.getElementById('code-g2').value = 'FEUDO1';
+        document.getElementById('code-g3').value = 'FEUDO2';
+        saveState();
+        updateTeacherCodesRecovery();
+        if (['g1', 'g2', 'g3'].includes(activeTab)) {
+          renderGamePanel(activeTab);
+        }
+        showToast('Codici predefiniti ripristinati (FEUDO1, FEUDO2).');
+      });
+
+      document.getElementById('btn-teacher-save').addEventListener('click', () => {
+        const selected = document.querySelector('input[name="ordine-schede"]:checked');
+        state.impostazioni.ordine = selected ? selected.value : 'obbligatorio';
+        state.impostazioni.richiediCodice = document.getElementById('require-unlock-code').checked;
+        state.impostazioni.codiciSblocco = {
+          g2: (document.getElementById('code-g2').value || 'FEUDO1').trim().toUpperCase(),
+          g3: (document.getElementById('code-g3').value || 'FEUDO2').trim().toUpperCase()
+        };
+        state.impostazioni.limitiTimerSecondi = {
+          g1: Math.max(0, parseInt(document.getElementById('timer-g1').value, 10) || 0),
+          g2: Math.max(0, parseInt(document.getElementById('timer-g2').value, 10) || 0),
+          g3: Math.max(0, parseInt(document.getElementById('timer-g3').value, 10) || 0)
+        };
+        saveState();
+        updateTeacherCodesRecovery();
+        updateNavAndSummary();
+        if (['g1', 'g2', 'g3'].includes(activeTab)) {
+          renderGamePanel(activeTab);
+        }
+        showToast('Impostazioni docente salvate.');
+      });
+
+      document.getElementById('btn-teacher-test-solve').addEventListener('click', () => {
+        if (['g1', 'g2', 'g3'].includes(activeTab) && state.giochi[activeTab].stato !== 'completato') {
+          markGameCompleted(activeTab, 'Prova docente');
+        }
+      });
+
+      document.getElementById('btn-reset-session').addEventListener('click', () => {
+        const savedSettings = {
+          ordine: state.impostazioni.ordine,
+          richiediCodice: state.impostazioni.richiediCodice,
+          codiciSblocco: { ...state.impostazioni.codiciSblocco },
+          limitiTimerSecondi: { ...state.impostazioni.limitiTimerSecondi }
+        };
+        state = createDefaultState();
+        state.impostazioni = savedSettings;
+        loadedGameId = null;
+        document.getElementById('game-iframe').src = '';
+        saveState();
+        syncStudentInputs();
+        switchTab('dati');
+        closeTeacherModal();
+        showToast('Sessione alunno azzerata.');
+      });
+
+      // Chiusura modale cliccando sullo sfondo
+      document.getElementById('teacher-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'teacher-modal') closeTeacherModal();
+      });
+
+      // Inizializzazione
+      syncStudentInputs();
+      updateNavAndSummary();
+    })();
+  </script>
+</body>
+</html>
